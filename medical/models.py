@@ -122,8 +122,7 @@ class Patient(models.Model):
     
     @property
     def age(self):
-        from datetime import date
-        today = date.today()
+        today = timezone.localdate()
         return today.year - self.date_of_birth.year - ((today.month, today.day) < (self.date_of_birth.month, self.date_of_birth.day))
 
 
@@ -204,12 +203,94 @@ class Appointment(models.Model):
         return self.doctor.doctor_name
     
     def save(self, *args, **kwargs):
-        if not self.end_time and self.service:
+        if not self.end_time and self.service_id:
             from datetime import datetime, timedelta
             start_datetime = datetime.combine(self.appointment_date, self.appointment_time)
             end_datetime = start_datetime + timedelta(minutes=self.service.duration_minutes)
             self.end_time = end_datetime.time()
         super().save(*args, **kwargs)
+
+
+class AppointmentRequest(models.Model):
+    """A booking request submitted through the public website.
+
+    A request is not an appointment yet. Staff review it in the admin panel
+    and turn it into a confirmed appointment once the patient has been
+    contacted, which keeps incomplete walk-in enquiries out of the patient
+    record.
+    """
+
+    STATUS_CHOICES = [
+        ("new", "New"),
+        ("reviewed", "Reviewed"),
+        ("confirmed", "Confirmed"),
+        ("declined", "Declined"),
+    ]
+
+    SERVICE_CHOICES = [
+        ("general", "General Consultation"),
+        ("preventive", "Preventive Care"),
+        ("pediatric", "Pediatric Care"),
+        ("emergency", "Emergency Care"),
+        ("chronic", "Chronic Disease Management"),
+        ("laboratory", "Laboratory Services"),
+        ("followup", "Follow-up Visit"),
+        ("specialist", "Specialist Consultation"),
+        ("other", "Other"),
+    ]
+
+    DOCTOR_CHOICES = [
+        ("", "No preference"),
+        ("dr_otieno", "Dr. Cavin Otieno"),
+        ("available", "Any available doctor"),
+    ]
+
+    first_name = models.CharField(max_length=100)
+    last_name = models.CharField(max_length=100)
+    email = models.EmailField()
+    phone = models.CharField(max_length=20)
+    date_of_birth = models.DateField(blank=True, null=True)
+    preferred_date = models.DateField()
+    preferred_time = models.TimeField()
+    service = models.CharField(max_length=50, choices=SERVICE_CHOICES)
+    preferred_doctor = models.CharField(max_length=50, choices=DOCTOR_CHOICES, blank=True)
+    reason_for_visit = models.TextField()
+    current_medications = models.TextField(blank=True)
+    allergies = models.TextField(blank=True)
+    insurance_provider = models.CharField(max_length=200, blank=True)
+    is_emergency = models.BooleanField(default=False)
+    is_first_visit = models.BooleanField(default=False)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="new")
+    patient = models.ForeignKey(
+        Patient,
+        on_delete=models.SET_NULL,
+        related_name="appointment_requests",
+        blank=True,
+        null=True,
+    )
+    appointment = models.ForeignKey(
+        Appointment,
+        on_delete=models.SET_NULL,
+        related_name="source_requests",
+        blank=True,
+        null=True,
+    )
+    notes = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Appointment Request"
+        verbose_name_plural = "Appointment Requests"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.full_name} - {self.preferred_date}"
+
+    @property
+    def full_name(self):
+        """Full name of the requesting patient."""
+        return f"{self.first_name} {self.last_name}"
 
 
 class MedicalRecord(models.Model):
@@ -241,7 +322,7 @@ class MedicalRecord(models.Model):
     severity = models.CharField(max_length=20, choices=SEVERITY_CHOICES, blank=True)
     prescription = models.TextField(blank=True)
     treatment_plan = models.TextField(blank=True)
-    record_date = models.DateField(default=timezone.now)
+    record_date = models.DateField(default=timezone.localdate)
     follow_up_date = models.DateField(blank=True, null=True)
     notes = models.TextField(blank=True)
     attachments = models.FileField(upload_to='medical_records/', blank=True, null=True)
@@ -279,8 +360,8 @@ class Prescription(models.Model):
     duration = models.CharField(max_length=100)
     instructions = models.TextField()
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='active')
-    prescribed_date = models.DateField(default=timezone.now)
-    start_date = models.DateField(default=timezone.now)
+    prescribed_date = models.DateField(default=timezone.localdate)
+    start_date = models.DateField(default=timezone.localdate)
     end_date = models.DateField(blank=True, null=True)
     refills_remaining = models.PositiveIntegerField(default=0)
     pharmacy_notes = models.TextField(blank=True)

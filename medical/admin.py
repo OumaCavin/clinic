@@ -4,7 +4,7 @@ Admin configuration for the medical app.
 
 from django.contrib import admin
 from .models import (
-    Department, Doctor, Patient, Service, Appointment, 
+    Department, Doctor, Patient, Service, Appointment, AppointmentRequest,
     MedicalRecord, Prescription, TestResult, Page, ContactMessage
 )
 
@@ -108,6 +108,38 @@ class AppointmentAdmin(admin.ModelAdmin):
         ('System Information', {
             'fields': ('cancelled_reason', 'created_at', 'updated_at', 'end_time'),
             'classes': ('collapse',)
+        }),
+    )
+
+
+@admin.register(AppointmentRequest)
+class AppointmentRequestAdmin(admin.ModelAdmin):
+    """Admin interface for AppointmentRequest model."""
+    list_display = ['full_name', 'email', 'phone', 'preferred_date', 'preferred_time', 'service', 'is_emergency', 'status', 'created_at']
+    list_filter = ['status', 'service', 'is_emergency', 'is_first_visit', 'preferred_date']
+    search_fields = ['first_name', 'last_name', 'email', 'phone', 'reason_for_visit']
+    readonly_fields = ['created_at', 'updated_at']
+    list_editable = ['status']
+
+    fieldsets = (
+        ('Patient Details', {
+            'fields': ('first_name', 'last_name', 'email', 'phone', 'date_of_birth')
+        }),
+        ('Requested Appointment', {
+            'fields': ('preferred_date', 'preferred_time', 'service', 'preferred_doctor')
+        }),
+        ('Clinical Information', {
+            'fields': ('reason_for_visit', 'current_medications', 'allergies', 'insurance_provider')
+        }),
+        ('Flags', {
+            'fields': ('is_emergency', 'is_first_visit')
+        }),
+        ('Processing', {
+            'fields': ('status', 'patient', 'appointment', 'notes')
+        }),
+        ('System Fields', {
+            'fields': ('created_at', 'updated_at'),
+            'classes': ('collapse',),
         }),
     )
 

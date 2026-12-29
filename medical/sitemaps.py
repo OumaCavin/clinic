@@ -4,22 +4,24 @@ Sitemap for the medical clinic website.
 
 from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
-from .models import Page
 
 
 class StaticViewSitemap(Sitemap):
-    """Sitemap for static pages."""
+    """Sitemap covering the public pages of the website."""
+
     changefreq = "weekly"
     priority = 0.5
 
     def items(self):
+        """Public pages that should appear in the sitemap."""
         return [
-            'medical:home',
-            'medical:about', 
-            'medical:services',
-            'medical:contact',
-            'medical:appointments',
+            "home",
+            "about",
+            "services",
+            "contact",
+            "appointments",
         ]
 
     def location(self, item):
+        """Resolve the URL of a page."""
         return reverse(item)
