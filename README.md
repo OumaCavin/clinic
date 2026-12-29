@@ -109,7 +109,8 @@ mode, under gunicorn.
   medical records, prescriptions, test results and pages
 - A dedicated appointment request queue with emergency and first visit flags
 - An email notification to the patient and the clinic for every booking,
-  delivered over SMTP when it is configured and logged when it is not
+  delivered over SMTP when a mailbox is configured. Without one the booking
+  still goes through and the operator is told the confirmation was not sent
 - Reference data seeded by migration, so a fresh database is immediately usable
 
 **Engineering**

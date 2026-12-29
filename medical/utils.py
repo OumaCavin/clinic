@@ -74,7 +74,8 @@ Kind regards,
         # A silent failure would mean the clinic never learns that the
         # confirmation did not go out.
         logger.warning(
-            "The appointment confirmation email could not be sent for request %s",
+            "The appointment confirmation for request %s was not delivered, "
+            "check the email configuration.",
             request.pk,
         )
     return sent

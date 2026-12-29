@@ -249,17 +249,22 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # --------------------------------------------------------------------------
 # Email
 # --------------------------------------------------------------------------
-# The console backend writes messages to the application log, which keeps the
-# site working without SMTP credentials. It is only used for a local run,
-# because the application log would otherwise hold the clinical details of
-# every request. In the cloud the SMTP backend is used, and a delivery
-# failure is logged instead of being written out.
-EMAIL_BACKEND = os.environ.get(
-    "EMAIL_BACKEND",
-    "django.core.mail.backends.console.EmailBackend"
-    if not IS_CLOUD
-    else "django.core.mail.backends.smtp.EmailBackend",
-)
+# Email delivery.
+#
+# A local run prints the messages to the application log, which keeps the
+# site working without a mailbox.
+#
+# In the cloud the messages are discarded when no mailbox is configured, so
+# that a booking request never waits for a mail server and the clinical
+# details of a request are never written to the application log. Set
+# EMAIL_BACKEND to smtp and provide the credentials to deliver them.
+EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND", "")
+
+if not EMAIL_BACKEND:
+    if IS_CLOUD:
+        EMAIL_BACKEND = "clinicproject.mail.NullEmailBackend"
+    else:
+        EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 if EMAIL_BACKEND.endswith("SmtpEmailBackend"):
     EMAIL_HOST = os.environ.get("EMAIL_HOST", "smtp.gmail.com")

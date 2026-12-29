@@ -93,7 +93,7 @@ patch release the platform has already retired.
 | `SECURE_HSTS_SECONDS` | no | one year in the cloud | Strict Transport Security |
 | `SECURE_HSTS_INCLUDE_SUBDOMAINS` | no | `True` in the cloud | Apply HSTS to every subdomain |
 | `SECURE_HSTS_PRELOAD` | no | `True` in the cloud | Allow the browser preload list |
-| `EMAIL_BACKEND` | no | `console` | `console` prints to the log, `smtp` sends mail |
+| `EMAIL_BACKEND` | no | `console` locally, discarded in the cloud | `console` prints to the log, `smtp` sends mail |
 | `EMAIL_HOST` | with smtp | `smtp.gmail.com` | SMTP host |
 | `EMAIL_PORT` | with smtp | `587` | SMTP port |
 | `EMAIL_HOST_USER` | with smtp | empty | SMTP user |
