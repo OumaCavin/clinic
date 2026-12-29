@@ -1,61 +1,95 @@
-# Django Clinic Project - Git Repository Instructions
+# Git repository instructions
 
-## Quick Setup Commands
+## Identity
 
-To initialize and push this project to GitHub, run these commands:
+Every commit in this repository is authored and committed by the same
+identity. Set it in the repository local configuration so it overrides any
+global setting:
 
 ```bash
-cd /workspace/clinic
-
-# Initialize repository
-git init
-
-# Configure git (already done)
 git config user.name "OumaCavin"
 git config user.email "cavin.otieno012@gmail.com"
-
-# Add all files
-git add .
-
-# Commit project
-git commit -m "Initial commit: Modern Django clinic website with Kenyan branding
-
-Features:
-- Responsive design with Bootstrap 5
-- Professional medical services layout  
-- Contact and appointment booking system
-- Kenyan healthcare branding
-- Modern UI/UX with animations
-- Mobile-optimized design
-- Integration with WhatsApp and email
-- Professional team showcase
-- Patient testimonials section
-- Emergency contact features
-
-Built by OumaCavin for Cavin Otieno Medical Clinic
-Contact: +254708101604, cavin.otieno012@gmail.com"
-
-# Set main branch
-git branch -M main
-
-# Add remote (if not already added)
-git remote add origin https://YOUR_PERSONAL_ACCESS_TOKEN@github.com/OumaCavin/clinic.git
-
-# Force push to overwrite remote
-git push -u origin main --force
 ```
 
-## Project Status: ✅ COMPLETE
+Verify it with:
 
-The Django clinic website is fully functional with:
+```bash
+git config user.name
+git config user.email
+```
 
-- Modern responsive design
-- Complete page structure (Home, About, Services, Contact, Appointments)
-- Professional Kenyan healthcare branding
-- All contact information updated (+254708101604, wa.me/254708101604, cavin.otieno012@gmail.com)
-- High-quality medical images
-- Working contact forms and appointment booking
-- Mobile-optimized design
-- Ready for production deployment
+## Commit message format
 
-The website is now ready to serve Cavin Otieno's medical clinic with a professional online presence.
+Every commit message follows the conventional format:
+
+```
+<type>(<scope>): <description>
+```
+
+The description is written for a human. It states what the change does, in
+the imperative mood, with no full stop at the end.
+
+### Types
+
+| Type | Use it for |
+| --- | --- |
+| `feat` | A new feature for the user |
+| `fix` | A bug fix |
+| `docs` | Documentation only changes |
+| `style` | Formatting changes that do not affect behaviour |
+| `refactor` | A change that neither fixes a bug nor adds a feature |
+| `perf` | A performance improvement |
+| `test` | Adding or correcting tests |
+| `build` | Build system, dependencies or deployment configuration |
+| `ci` | Continuous integration and deployment pipelines |
+| `chore` | Maintenance that does not touch source code or tests |
+
+### Scopes
+
+Use the part of the codebase the change touches:
+
+`appointments`, `contact`, `medical`, `settings`, `templates`, `static`,
+`deploy`, `ci`, `docs`, `readme`, `admin`, `models`, `forms`, `tests`.
+
+### Examples
+
+```bash
+git commit -m "feat(appointments): store booking requests in the database"
+git commit -m "fix(contact): correct the WhatsApp link format"
+git commit -m "docs(readme): add the deployment walkthrough"
+git commit -m "ci(deploy): verify the health endpoint after each release"
+git commit -m "refactor(settings): read the database from the environment"
+```
+
+### Rules
+
+- One logical change per commit.
+- The subject line stays under 72 characters.
+- Never use generated text such as a message identifier, "WIP" or "Update
+  files".
+- Never reference a third party platform or tool in a file, identifier,
+  manifest or log prefix.
+- All code, comments, documentation and user facing text are in English.
+- Attribute every file to Cavin Otieno.
+
+## Publishing a release
+
+```bash
+git add -A
+git commit -m "feat(appointments): store booking requests in the database"
+git push origin main
+```
+
+The push triggers the CI pipeline in `.github/workflows/ci.yml`. When every
+check passes, the deployment workflow publishes the new release.
+
+## Working with a remote
+
+```bash
+git remote set-url origin https://github.com/OumaCavin/clinic.git
+git remote -v
+```
+
+Never place a personal access token in the repository, in a script or in a
+committed file. Store it in the credential helper, in a secret manager or as
+a repository secret in GitHub Actions.

@@ -3,6 +3,20 @@
 ## Overview
 This guide will help you set up XAMPP (MySQL database) for your Django clinic project. XAMPP provides a complete web server solution stack package containing Apache, MySQL, PHP, and Perl.
 
+## Important: MariaDB version
+Django 5.2 requires **MariaDB 10.5 or newer**. Every current XAMPP release
+still ships MariaDB 10.4, so the bundled database server is too old.
+
+Pick one of these routes:
+
+- **Install MariaDB 10.6 or newer separately** and point XAMPP at it.
+- **Use the SQLite fallback**, which needs no database server at all and is
+  the fastest way to run the site locally.
+- **Use PostgreSQL**, which is what the cloud deployment uses.
+
+This guide covers the MariaDB route. The SQLite route needs no setup beyond
+`python manage.py migrate`.
+
 ## Prerequisites
 - XAMPP installed on your system
 - Python 3.8+ installed

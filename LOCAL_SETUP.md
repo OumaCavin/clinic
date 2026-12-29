@@ -13,8 +13,10 @@ Before you begin, ensure you have the following installed on your machine:
 - **Code Editor** (VS Code, PyCharm, etc.)
 
 ### Database Options
-1. **XAMPP MySQL (Recommended)** - Complete web server stack with MySQL
-2. **SQLite** - Default Django database (for simple testing)
+1. **SQLite (zero setup)** - The default. Run `python manage.py migrate` and go.
+2. **PostgreSQL** - The same database the production deployment uses.
+3. **XAMPP MariaDB** - Requires MariaDB 10.5 or newer. XAMPP ships 10.4, so
+   upgrade MariaDB separately first, or use the SQLite fallback.
 
 ### Optional but Recommended
 - **pip** (comes with Python)
@@ -25,7 +27,7 @@ Before you begin, ensure you have the following installed on your machine:
 
 Choose your preferred database setup:
 
-### Option 1: XAMPP MySQL Database (Recommended)
+### Option 1: SQLite (no database server required)
 
 1. **Install XAMPP**:
    - Download from [https://www.apachefriends.org/](https://www.apachefriends.org/)

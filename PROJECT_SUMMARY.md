@@ -27,7 +27,7 @@
 
 **4. Contact Integration**
 - Phone: +254708101604 (replaced all phone numbers)
-- WhatsApp: wa.me/+254708101604 (updated all WhatsApp links)
+- WhatsApp: wa.me/254708101604 (international format, without the leading plus sign)
 - Email: cavin.otieno012@gmail.com (updated all email addresses)
 - LinkedIn integration ready
 
@@ -44,7 +44,7 @@
 - Professional project structure
 - Context processors for site-wide settings
 - Template inheritance system
-- Form validation and processing
+- Form validation and processing with server side persistence
 - Static file management
 - Image optimization and integration
 
@@ -59,9 +59,8 @@
 clinic/
 ├── README.md                    # Comprehensive documentation
 ├── manage.py                    # Django management
-├── db.sqlite3                   # Database
 ├── clinicproject/               # Main project config
-│   ├── settings.py             # Configured with Kenyan branding
+│   ├── settings.py             # Environment driven configuration
 │   ├── urls.py                 # Main routing
 │   └── [standard Django files]
 ├── medical/                     # Main Django app
@@ -97,17 +96,17 @@ clinic/
 
 **Contact Information Integrated:**
 - Phone: +254708101604 (primary)
-- WhatsApp: wa.me/+254708101604 (primary)
+- WhatsApp: wa.me/254708101604 (primary)
 - Email: cavin.otieno012@gmail.com (primary)
 - All references updated throughout the site
 
 ### 🚀 NEXT STEPS
 
-1. **Git Repository**: Initialize and push to GitHub
-2. **Production Setup**: Configure for production deployment
-3. **Domain Setup**: Point domain to the deployed application
-4. **SSL Certificate**: Configure for HTTPS
-5. **Database Migration**: Move from SQLite to PostgreSQL/MySQL for production
+1. **Git Repository**: Initialised and pushed to GitHub
+2. **Production Setup**: Railway and Render configuration committed at the repository root
+3. **Domain Setup**: Point a custom domain to the deployed application
+4. **CI and CD**: GitHub Actions runs the checks and the deployment
+5. **Object Storage**: Configure an S3 compatible bucket for uploaded documents
 
 ### 📞 SUPPORT & CONTACT
 

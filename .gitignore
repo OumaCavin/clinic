@@ -895,3 +895,38 @@
 # uploads/
 # downloads/
 
+
+# ---------------------------------------------------------------------------
+# Cavin Otieno Medical Clinic
+# ---------------------------------------------------------------------------
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Django
+/staticfiles/
+/db.sqlite3
+/db.sqlite3-journal
+/media/patients/
+/media/medical_records/
+/media/test_results/
+
+# Environment files, only the example is tracked
+.env
+.env.*
+!.env.example
+
+# Local tooling and logs
+.build/
+*.log
+.DS_Store
+
+# The deployment files at the repository root have to stay tracked even though
+# the generic rules above ignore every Dockerfile and .dockerignore.
+!Dockerfile
+!.dockerignore
