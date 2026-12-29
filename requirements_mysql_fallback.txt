@@ -3,7 +3,7 @@
 Django>=4.2.0,<6.0
 
 # Image processing library
-Pillow>=10.0.0
+Pillow>=13.0.0
 
 # Alternative MySQL connectors (choose one that works for your system)
 PyMySQL>=1.1.0  # Python pure MySQL client

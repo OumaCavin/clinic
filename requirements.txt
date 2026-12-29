@@ -2,7 +2,7 @@
 Django>=5.2,<6.0
 
 # Image processing library
-Pillow>=10.0.0
+Pillow>=13.0.0
 
 # WSGI server used by every supported deployment platform
 gunicorn>=21.2.0
