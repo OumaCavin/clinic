@@ -7,6 +7,8 @@ the health endpoint used by the CI pipeline.
 
 from datetime import timedelta
 
+import os
+
 from django.conf import settings
 from django.test import TestCase
 from django.urls import reverse
@@ -53,6 +55,52 @@ class PublicPageTests(TestCase):
     def test_unknown_page_returns_404(self):
         response = self.client.get("/this-page-does-not-exist/")
         self.assertEqual(response.status_code, 404)
+
+
+class SettingsTests(TestCase):
+    """The environment driven configuration has to behave predictably."""
+
+    def test_allowed_hosts_come_from_the_railway_domain(self):
+        from unittest import mock
+
+        from clinicproject import settings as settings_module
+
+        with mock.patch.dict(
+            os.environ, {"RAILWAY_PUBLIC_DOMAIN": "clinic.up.railway.app"}
+        ):
+            hosts = settings_module.default_allowed_hosts()
+
+        self.assertIn("clinic.up.railway.app", hosts)
+
+    def test_allowed_hosts_come_from_the_render_host(self):
+        from unittest import mock
+
+        from clinicproject import settings as settings_module
+
+        with mock.patch.dict(
+            os.environ,
+            {"RENDER_EXTERNAL_HOSTNAME": "clinic.onrender.com"},
+            clear=False,
+        ):
+            hosts = settings_module.default_allowed_hosts()
+
+        self.assertIn("clinic.onrender.com", hosts)
+
+    def test_local_hosts_are_used_without_a_platform(self):
+        from unittest import mock
+
+        from clinicproject import settings as settings_module
+
+        environment = {
+            key: value
+            for key, value in os.environ.items()
+            if key not in ("RAILWAY_PUBLIC_DOMAIN", "RENDER_EXTERNAL_HOSTNAME")
+        }
+        with mock.patch.dict(os.environ, environment, clear=True):
+            hosts = settings_module.default_allowed_hosts()
+
+        self.assertIn("localhost", hosts)
+        self.assertIn("127.0.0.1", hosts)
 
 
 class ReferenceDataTests(TestCase):

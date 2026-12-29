@@ -95,7 +95,7 @@ def default_allowed_hosts():
 
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", default=default_allowed_hosts())
 
-if IS_CLOUD and not env_list("DJANGO_ALLOWED_HOSTS"):
+if IS_CLOUD and not ALLOWED_HOSTS:
     # Without a discovered domain the app would reject every request, so fall
     # back to accepting any host and log the recommendation to pin it down.
     ALLOWED_HOSTS = ["*"]
@@ -291,9 +291,13 @@ SECURE_REFERRER_POLICY = "same-origin"
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 SECURE_SSL_REDIRECT = env_flag("SECURE_SSL_REDIRECT", default=IS_CLOUD)
-SECURE_HSTS_SECONDS = int(os.environ.get("SECURE_HSTS_SECONDS", "0" if not IS_CLOUD else "31536000"))
-SECURE_HSTS_INCLUDE_SUBDOMAINS = IS_CLOUD
-SECURE_HSTS_PRELOAD = IS_CLOUD
+SECURE_HSTS_SECONDS = int(
+    os.environ.get("SECURE_HSTS_SECONDS", "0" if not IS_CLOUD else "31536000")
+)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = env_flag(
+    "SECURE_HSTS_INCLUDE_SUBDOMAINS", default=IS_CLOUD
+)
+SECURE_HSTS_PRELOAD = env_flag("SECURE_HSTS_PRELOAD", default=IS_CLOUD)
 
 # The secure cookie flags follow the HTTPS setting rather than the debug flag.
 # When the site is served over HTTPS the cookies are secure only, which stops
