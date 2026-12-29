@@ -8,6 +8,7 @@ values to the helpers below, which own the database writes.
 import logging
 
 from medical.models import AppointmentRequest, ContactMessage
+from medical.utils import send_appointment_request_email
 
 logger = logging.getLogger(__name__)
 
@@ -61,4 +62,12 @@ def create_appointment_request(cleaned_data):
         request.first_name,
         request.last_name,
     )
+
+    # A mail failure must never lose the booking, so it is reported but not
+    # raised.
+    try:
+        send_appointment_request_email(request)
+    except Exception:  # noqa: BLE001
+        logger.exception("Could not send the appointment confirmation email")
+
     return request

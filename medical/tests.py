@@ -7,6 +7,7 @@ the health endpoint used by the CI pipeline.
 
 from datetime import timedelta
 
+from django.conf import settings
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -190,6 +191,16 @@ class AppointmentFormTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Please enter a valid phone number")
         self.assertEqual(AppointmentRequest.objects.count(), 0)
+
+    def test_booking_sends_a_confirmation_email(self):
+        from django.core import mail
+
+        self.client.post(reverse("appointments"), self.payload())
+
+        self.assertEqual(len(mail.outbox), 1)
+        recipients = mail.outbox[0].to
+        self.assertIn("brian@example.com", recipients)
+        self.assertIn(settings.CONTACT_EMAIL, recipients)
 
     def test_emergency_flag_is_stored(self):
         payload = self.payload()

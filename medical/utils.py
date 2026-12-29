@@ -29,6 +29,45 @@ def send_appointment_email(appointment, user_email):
     send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [user_email])
 
 
+def send_appointment_request_email(request):
+    """Notify the patient and the clinic about a new booking request.
+
+    The message is delivered over SMTP when the platform is configured for
+    it, and written to the application log otherwise. A delivery problem is
+    never allowed to lose the booking itself.
+    """
+    subject = f'Appointment request received - {settings.SITE_NAME}'
+
+    message = f"""Dear {request.full_name},
+
+Thank you for requesting an appointment at {settings.SITE_NAME}.
+
+    Preferred date: {request.preferred_date}
+    Preferred time: {request.preferred_time}
+    Service: {request.get_service_display()}
+    Reason for the visit: {request.reason_for_visit}
+
+Our team will contact you on {request.phone} to confirm the appointment slot.
+If your visit is urgent, please call {settings.CONTACT_PHONE} straight away.
+
+Kind regards,
+{settings.SITE_NAME}
+"""
+
+    recipients = [request.email]
+    clinic_email = getattr(settings, "CONTACT_EMAIL", "")
+    if clinic_email and clinic_email not in recipients:
+        recipients.append(clinic_email)
+
+    return send_mail(
+        subject,
+        message,
+        settings.DEFAULT_FROM_EMAIL,
+        recipients,
+        fail_silently=True,
+    )
+
+
 def format_phone_number(phone):
     """Format phone number for display."""
     if phone.startswith('+'):
