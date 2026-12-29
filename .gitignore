@@ -930,3 +930,6 @@ venv/
 # the generic rules above ignore every Dockerfile and .dockerignore.
 !Dockerfile
 !.dockerignore
+
+# The Python version pin at the repository root has to stay tracked.
+!.python-version
