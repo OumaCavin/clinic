@@ -5,6 +5,9 @@
 # Run:
 #   docker run -p 8000:8000 -e DJANGO_SECRET_KEY=<key> cavin-otieno-clinic
 #
+# The image refuses to start without DJANGO_SECRET_KEY, so a placeholder can
+# never end up signing the cookies and tokens of a live site.
+#
 # DJANGO_ALLOWED_HOSTS defaults to every host so the container answers on any
 # address it is reached on. Pin it to the real domain when you deploy:
 #   -e DJANGO_ALLOWED_HOSTS="clinic.example.com"
@@ -16,7 +19,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     DJANGO_DEBUG=False \
-    DJANGO_SECRET_KEY=build-time-placeholder-replaced-at-runtime \
+    DJANGO_REQUIRE_SECRET_KEY=True \
     DJANGO_ALLOWED_HOSTS=*
 
 WORKDIR /app
@@ -30,7 +33,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-RUN python manage.py collectstatic --noinput
+# The build step does not need a real secret key, the runtime does.
+RUN DJANGO_REQUIRE_SECRET_KEY=False python manage.py collectstatic --noinput
 
 EXPOSE 8000
 

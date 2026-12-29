@@ -120,6 +120,23 @@ class SettingsTests(TestCase):
             backend, "whitenoise.storage.CompressedManifestStaticFilesStorage"
         )
 
+    def test_the_smtp_backend_is_detected(self):
+        from clinicproject import settings as settings_module
+
+        self.assertTrue(
+            settings_module.is_smtp_backend(
+                "django.core.mail.backends.smtp.EmailBackend"
+            )
+        )
+        self.assertFalse(
+            settings_module.is_smtp_backend(
+                "django.core.mail.backends.console.EmailBackend"
+            )
+        )
+        self.assertFalse(
+            settings_module.is_smtp_backend("clinicproject.mail.NullEmailBackend")
+        )
+
     def test_local_hosts_are_used_without_a_platform(self):
         from unittest import mock
 

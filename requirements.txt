@@ -11,7 +11,9 @@ gunicorn>=21.2.0
 whitenoise>=6.6.0
 
 # Parses the DATABASE_URL environment variable into a database configuration
-dj-database-url>=2.1.0
+# 2.2.0 is the first release that maps postgres URLs onto the current
+# PostgreSQL backend instead of the backend Django removed.
+dj-database-url>=2.2.0
 
 # PostgreSQL driver used by the Railway and Render deployments
 psycopg[binary]>=3.1.19

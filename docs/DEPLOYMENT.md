@@ -11,7 +11,7 @@ one.
 | File | Read by | Purpose |
 | --- | --- | --- |
 | `Procfile` | Railway, Heroku style platforms | Declares the `web` process and the one off `release` migration step |
-| `build.sh` | Railway, Render build stage | Installs dependencies and collects static files |
+| `build.sh` | Railway, Render build stage | Installs dependencies and collects static files. Render runs it and then applies the migrations |
 | `runtime.txt` | Railway, Render | Pins the Python version |
 | `.python-version` | Railway, Render | The same pin in the format both platforms read natively |
 | `railway.json` | Railway | Builder, start command, restart policy and health check path |

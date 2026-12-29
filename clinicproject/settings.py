@@ -29,6 +29,7 @@ import sys
 from pathlib import Path
 
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -71,11 +72,22 @@ SECRET_KEY = os.environ.get(
     "django-insecure-local-development-key-change-me-before-deploying",
 )
 
-if not IS_CLOUD and not env_flag("DJANGO_DEBUG", default=True):
-    # A local run without an explicit secret still needs a usable key.
-    SECRET_KEY = os.environ.get(
-        "DJANGO_SECRET_KEY",
-        "django-insecure-local-development-key-change-me-before-deploying",
+# The placeholder keys are published in the repository, so they must never
+# sign the cookies and tokens of a live site.
+PLACEHOLDER_SECRET_KEYS = {
+    "django-insecure-local-development-key-change-me-before-deploying",
+    "build-time-placeholder-replaced-at-runtime",
+}
+
+# The cloud always requires a real key. A container can opt in with
+# DJANGO_REQUIRE_SECRET_KEY, while a local run stays convenient.
+REQUIRE_SECRET_KEY = env_flag("DJANGO_REQUIRE_SECRET_KEY", default=IS_CLOUD)
+
+if REQUIRE_SECRET_KEY and SECRET_KEY in PLACEHOLDER_SECRET_KEYS:
+    raise ImproperlyConfigured(
+        "DJANGO_SECRET_KEY must be set to a unique random value before the "
+        "site is served. Generate one with: python -c \"import secrets; "
+        "print(secrets.token_urlsafe(48))\""
     )
 
 
@@ -291,7 +303,16 @@ if not EMAIL_BACKEND:
     else:
         EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
-if EMAIL_BACKEND.endswith("SmtpEmailBackend"):
+def is_smtp_backend(backend):
+    """Whether the given email backend delivers over SMTP.
+
+    Django names the class EmailBackend in the smtp module, so the check has
+    to match the module path and not the class name alone.
+    """
+    return backend.endswith("smtp.EmailBackend")
+
+
+if is_smtp_backend(EMAIL_BACKEND):
     EMAIL_HOST = os.environ.get("EMAIL_HOST", "smtp.gmail.com")
     EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
     EMAIL_USE_TLS = env_flag("EMAIL_USE_TLS", default=True)

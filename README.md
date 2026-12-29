@@ -8,8 +8,8 @@
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-7952B3?style=flat-square&logo=bootstrap&logoColor=white)](https://getbootstrap.com/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
-[![Gunicorn](https://img.shields.io/badge/Gunicorn-23.0-499848?style=flat-square&logo=gunicorn&logoColor=white)](https://gunicorn.org/)
-[![WhiteNoise](https://img.shields.io/badge/WhiteNoise-6.7-FFFFFF?style=flat-square&logo=python&logoColor=black)](https://whitenoise.readthedocs.io/)
+[![Gunicorn](https://img.shields.io/badge/Gunicorn-27.0-499848?style=flat-square&logo=gunicorn&logoColor=white)](https://gunicorn.org/)
+[![WhiteNoise](https://img.shields.io/badge/WhiteNoise-6.12-FFFFFF?style=flat-square&logo=python&logoColor=black)](https://whitenoise.readthedocs.io/)
 [![Railway](https://img.shields.io/badge/Deploy-Railway-424242?style=flat-square&logo=railway&logoColor=white)](https://railway.app/)
 [![Render](https://img.shields.io/badge/Deploy-Render-46E3B7?style=flat-square&logo=render&logoColor=white)](https://render.com/)
 [![CI](https://github.com/OumaCavin/clinic/actions/workflows/ci.yml/badge.svg)](https://github.com/OumaCavin/clinic/actions/workflows/ci.yml)
@@ -119,7 +119,8 @@ mode, under gunicorn.
 - PostgreSQL in production, SQLite as the local fallback
 - WhiteNoise for hashed and compressed static assets
 - Optional S3 compatible object storage for uploads
-- 27 automated tests covering the pages, both forms and CSRF enforcement
+- 27 automated tests covering the pages, both forms and CSRF enforcement,
+  plus a 27 step browser run that drives the real forms in Chromium
 - GitHub Actions pipeline for checks and deployment
 
 ## Architecture
@@ -564,9 +565,20 @@ The suite covers every public page, the sitemap, the health endpoint, the 404
 handler, both forms with valid and invalid input, the past date and future
 date of birth rules, phone number validation and CSRF enforcement.
 
+The browser suite runs against a live server:
+
+```bash
+bash build.sh
+DJANGO_DEBUG=False DJANGO_SECRET_KEY="a-local-value" \
+  DJANGO_ALLOWED_HOSTS="localhost,127.0.0.1" SECURE_SSL_REDIRECT=False \
+  gunicorn clinicproject.wsgi:application --bind 127.0.0.1:8000 --workers 2 &
+
+python scripts/e2e_smoke_test.py
+```
+
 The end to end browser suite that produced the screenshots lives in
-`.build/e2e.py` during development and drives Chromium against a running
-gunicorn server.
+`scripts/e2e_smoke_test.py`. It drives Chromium against a running gunicorn
+server, exercises both forms and captures the gallery.
 
 ## Contributing
 
