@@ -63,13 +63,23 @@ Kind regards,
     if clinic_email and clinic_email not in recipients:
         recipients.append(clinic_email)
 
-    sent = send_mail(
-        subject,
-        message,
-        settings.DEFAULT_FROM_EMAIL,
-        recipients,
-        fail_silently=True,
-    )
+    try:
+        sent = send_mail(
+            subject,
+            message,
+            settings.DEFAULT_FROM_EMAIL,
+            recipients,
+            fail_silently=False,
+        )
+    except Exception:  # noqa: BLE001
+        # The reason for the failure is kept in the log so the operator can
+        # fix the mail configuration instead of guessing.
+        logger.exception(
+            "The appointment confirmation for request %s could not be delivered",
+            request.pk,
+        )
+        return 0
+
     if not sent:
         # A silent failure would mean the clinic never learns that the
         # confirmation did not go out.
