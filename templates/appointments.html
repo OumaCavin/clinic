@@ -4,7 +4,7 @@
 
 {% block content %}
 <!-- Hero Section -->
-<section class="hero-section" style="padding: 120px 0 80px;">
+<section class="hero-section" style="padding: 60px 0 80px;">
     <div class="container">
         <div class="row">
             <div class="col-lg-8 mx-auto text-center">
@@ -24,100 +24,105 @@
                     <h2 class="section-title text-start mb-4">Schedule Your Appointment</h2>
                     <p class="mb-4">Please fill out the form below to book your appointment. Our team will contact you to confirm your preferred date and time.</p>
                     
-                    <form class="appointment-form" id="appointmentForm">
+                                        <form class="appointment-form" id="appointmentForm" method="post" action="{% url 'appointments' %}" novalidate>
+                        {% csrf_token %}
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger" role="alert">
+                                {% for error in form.non_field_errors %}
+                                    <div><i class="fas fa-exclamation-circle me-2" aria-hidden="true"></i>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label for="firstName" class="form-label">First Name *</label>
-                                <input type="text" class="form-control" id="firstName" name="firstName" required>
+                                <input type="text" class="form-control{% if form.firstName.errors %} is-invalid{% endif %}" id="firstName" name="firstName" value="{{ form.firstName.value|default_if_none:'' }}" autocomplete="given-name" required>
+                                {% for error in form.firstName.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
                             </div>
                             <div class="col-md-6">
                                 <label for="lastName" class="form-label">Last Name *</label>
-                                <input type="text" class="form-control" id="lastName" name="lastName" required>
+                                <input type="text" class="form-control{% if form.lastName.errors %} is-invalid{% endif %}" id="lastName" name="lastName" value="{{ form.lastName.value|default_if_none:'' }}" autocomplete="family-name" required>
+                                {% for error in form.lastName.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
                             </div>
                             <div class="col-md-6">
                                 <label for="email" class="form-label">Email Address *</label>
-                                <input type="email" class="form-control" id="email" name="email" required>
+                                <input type="email" class="form-control{% if form.email.errors %} is-invalid{% endif %}" id="email" name="email" value="{{ form.email.value|default_if_none:'' }}" autocomplete="email" required>
+                                {% for error in form.email.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
                             </div>
                             <div class="col-md-6">
                                 <label for="phone" class="form-label">Phone Number *</label>
-                                <input type="tel" class="form-control" id="phone" name="phone" required>
+                                <input type="tel" class="form-control{% if form.phone.errors %} is-invalid{% endif %}" id="phone" name="phone" value="{{ form.phone.value|default_if_none:'' }}" autocomplete="tel" placeholder="+254 7XX XXX XXX" required>
+                                {% for error in form.phone.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
                             </div>
                             <div class="col-md-6">
                                 <label for="dateOfBirth" class="form-label">Date of Birth</label>
-                                <input type="date" class="form-control" id="dateOfBirth" name="dateOfBirth">
+                                <input type="date" class="form-control{% if form.dateOfBirth.errors %} is-invalid{% endif %}" id="dateOfBirth" name="dateOfBirth" value="{{ form.dateOfBirth.value|default_if_none:'' }}">
+                                {% for error in form.dateOfBirth.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
                             </div>
                             <div class="col-md-6">
                                 <label for="preferredDate" class="form-label">Preferred Appointment Date *</label>
-                                <input type="date" class="form-control" id="preferredDate" name="preferredDate" required>
+                                <input type="date" class="form-control{% if form.preferredDate.errors %} is-invalid{% endif %}" id="preferredDate" name="preferredDate" value="{{ form.preferredDate.value|default_if_none:'' }}" required>
+                                {% for error in form.preferredDate.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
                             </div>
                             <div class="col-md-6">
                                 <label for="preferredTime" class="form-label">Preferred Time *</label>
-                                <select class="form-select" id="preferredTime" name="preferredTime" required>
+                                <select class="form-select{% if form.preferredTime.errors %} is-invalid{% endif %}" id="preferredTime" name="preferredTime" required>
                                     <option value="">Select time slot...</option>
-                                    <option value="08:00">8:00 AM</option>
-                                    <option value="08:30">8:30 AM</option>
-                                    <option value="09:00">9:00 AM</option>
-                                    <option value="09:30">9:30 AM</option>
-                                    <option value="10:00">10:00 AM</option>
-                                    <option value="10:30">10:30 AM</option>
-                                    <option value="11:00">11:00 AM</option>
-                                    <option value="11:30">11:30 AM</option>
-                                    <option value="12:00">12:00 PM</option>
-                                    <option value="12:30">12:30 PM</option>
-                                    <option value="13:00">1:00 PM</option>
-                                    <option value="13:30">1:30 PM</option>
-                                    <option value="14:00">2:00 PM</option>
-                                    <option value="14:30">2:30 PM</option>
-                                    <option value="15:00">3:00 PM</option>
-                                    <option value="15:30">3:30 PM</option>
-                                    <option value="16:00">4:00 PM</option>
-                                    <option value="16:30">4:30 PM</option>
-                                    <option value="17:00">5:00 PM</option>
-                                    <option value="17:30">5:30 PM</option>
+                                    {% for value, label in form.fields.preferredTime.choices %}
+                                        <option value="{{ value }}"{% if form.preferredTime.value == value %} selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
                                 </select>
+                                {% for error in form.preferredTime.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
                             </div>
                             <div class="col-md-6">
                                 <label for="serviceType" class="form-label">Service Type *</label>
-                                <select class="form-select" id="serviceType" name="serviceType" required>
+                                <select class="form-select{% if form.serviceType.errors %} is-invalid{% endif %}" id="serviceType" name="serviceType" required>
                                     <option value="">Select service...</option>
-                                    <option value="general">General Consultation</option>
-                                    <option value="preventive">Preventive Care</option>
-                                    <option value="pediatric">Pediatric Care</option>
-                                    <option value="emergency">Emergency Care</option>
-                                    <option value="chronic">Chronic Disease Management</option>
-                                    <option value="laboratory">Laboratory Services</option>
-                                    <option value="followup">Follow-up Visit</option>
-                                    <option value="specialist">Specialist Consultation</option>
-                                    <option value="other">Other</option>
+                                    {% for value, label in form.fields.serviceType.choices %}
+                                        <option value="{{ value }}"{% if form.serviceType.value == value %} selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
                                 </select>
+                                {% for error in form.serviceType.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
                             </div>
                             <div class="col-12">
                                 <label for="chiefComplaint" class="form-label">Reason for Visit *</label>
-                                <textarea class="form-control" id="chiefComplaint" name="chiefComplaint" rows="4" placeholder="Please describe your symptoms or reason for the appointment..." required></textarea>
+                                <textarea class="form-control{% if form.chiefComplaint.errors %} is-invalid{% endif %}" id="chiefComplaint" name="chiefComplaint" rows="4" placeholder="Please describe your symptoms or reason for the appointment..." required>{{ form.chiefComplaint.value|default_if_none:'' }}</textarea>
+                                {% for error in form.chiefComplaint.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
                             </div>
                             <div class="col-md-6">
                                 <label for="currentMedications" class="form-label">Current Medications</label>
-                                <textarea class="form-control" id="currentMedications" name="currentMedications" rows="3" placeholder="List any current medications or leave blank if none"></textarea>
+                                <textarea class="form-control{% if form.currentMedications.errors %} is-invalid{% endif %}" id="currentMedications" name="currentMedications" rows="3" placeholder="List any current medications or leave blank if none">{{ form.currentMedications.value|default_if_none:'' }}</textarea>
+                                {% for error in form.currentMedications.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
                             </div>
                             <div class="col-md-6">
                                 <label for="allergies" class="form-label">Known Allergies</label>
-                                <textarea class="form-control" id="allergies" name="allergies" rows="3" placeholder="List any known allergies or leave blank if none"></textarea>
+                                <textarea class="form-control{% if form.allergies.errors %} is-invalid{% endif %}" id="allergies" name="allergies" rows="3" placeholder="List any known allergies or leave blank if none">{{ form.allergies.value|default_if_none:'' }}</textarea>
+                                {% for error in form.allergies.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
                             </div>
                             <div class="col-md-6">
                                 <label for="insuranceProvider" class="form-label">Insurance Provider</label>
-                                <input type="text" class="form-control" id="insuranceProvider" name="insuranceProvider" placeholder="e.g., AAR, Jubilee, Britam">
+                                <input type="text" class="form-control{% if form.insuranceProvider.errors %} is-invalid{% endif %}" id="insuranceProvider" name="insuranceProvider" value="{{ form.insuranceProvider.value|default_if_none:'' }}" placeholder="e.g., AAR, Jubilee, Britam">
+                                {% for error in form.insuranceProvider.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
                             </div>
                             <div class="col-md-6">
                                 <label for="preferredDoctor" class="form-label">Preferred Doctor</label>
-                                <select class="form-select" id="preferredDoctor" name="preferredDoctor">
-                                    <option value="">No preference</option>
-                                    <option value="dr_otieno">Dr. Cavin Otieno</option>
-                                    <option value="available">Any available doctor</option>
+                                <select class="form-select{% if form.preferredDoctor.errors %} is-invalid{% endif %}" id="preferredDoctor" name="preferredDoctor">
+                                    {% for value, label in form.fields.preferredDoctor.choices %}
+                                        <option value="{{ value }}"{% if form.preferredDoctor.value == value %} selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
                                 </select>
+                                {% for error in form.preferredDoctor.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                            </div>
+                            <div class="col-12">
+                                <div id="afterHoursNotice" class="alert alert-warning d-none" role="status">
+                                    <i class="fas fa-clock me-2" aria-hidden="true"></i>
+                                    It is outside our regular clinic hours (8:00 AM - 5:00 PM). For emergencies please call
+                                    <a href="tel:{{ contact_phone }}" class="fw-semibold">{{ contact_phone }}</a>.
+                                </div>
                             </div>
                             <div class="col-12">
                                 <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="isEmergency" name="isEmergency">
+                                    <input class="form-check-input" type="checkbox" id="isEmergency" name="isEmergency" value="on"{% if form.isEmergency.value %} checked{% endif %}>
                                     <label class="form-check-label" for="isEmergency">
                                         This is an emergency (will be prioritized)
                                     </label>
@@ -125,7 +130,7 @@
                             </div>
                             <div class="col-12">
                                 <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="firstTime" name="firstTime">
+                                    <input class="form-check-input" type="checkbox" id="firstTime" name="firstTime" value="on"{% if form.firstTime.value %} checked{% endif %}>
                                     <label class="form-check-label" for="firstTime">
                                         This is my first visit to this clinic
                                     </label>
@@ -133,15 +138,23 @@
                             </div>
                             <div class="col-12">
                                 <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="privacy" name="privacy" required>
+                                    <input class="form-check-input{% if form.privacy.errors %} is-invalid{% endif %}" type="checkbox" id="privacy" name="privacy" value="on"{% if form.privacy.value %} checked{% endif %} required>
                                     <label class="form-check-label" for="privacy">
-                                        I agree to the <a href="#" class="text-primary">privacy policy</a> and consent to the processing of my personal data for medical purposes. *
+                                        I agree to the <a href="#privacy" class="text-primary">privacy policy</a> and consent to the processing of my personal data for medical purposes. *
                                     </label>
+                                    {% for error in form.privacy.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
                                 </div>
                             </div>
                             <div class="col-12">
                                 <button type="submit" class="btn-custom w-100">
-                                    <i class="fas fa-calendar-plus me-2"></i>Book Appointment
+                                    <i class="fas fa-calendar-plus me-2" aria-hidden="true"></i>Book Appointment
+                                </button>
+                                <p class="form-hint text-center mt-3 mb-0">
+                                    <i class="fas fa-shield-halved me-1" aria-hidden="true"></i>
+                                    Your request is recorded in our clinic system and reviewed by the team.
+                                </p>
+                                <button type="button" class="btn-whatsapp w-100 mt-2" id="appointmentWhatsApp">
+                                    <i class="fab fa-whatsapp me-2" aria-hidden="true"></i>Send this request on WhatsApp instead
                                 </button>
                             </div>
                         </div>
@@ -313,110 +326,85 @@
 
 {% block extra_js %}
 <script>
-// Set minimum date to today
-document.getElementById('preferredDate').setAttribute('min', new Date().toISOString().split('T')[0]);
+document.addEventListener('DOMContentLoaded', function () {
+    var form = document.getElementById('appointmentForm');
+    var whatsappButton = document.getElementById('appointmentWhatsApp');
+    if (!form || !whatsappButton) {
+        return;
+    }
 
-document.getElementById('appointmentForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    
-    // Get form data
-    const formData = new FormData(this);
-    const data = Object.fromEntries(formData);
-    
-    // Create comprehensive WhatsApp message
-    const isEmergency = data.isEmergency ? 'Yes' : 'No';
-    const isFirstTime = data.firstTime ? 'Yes' : 'No';
-    const preferredDate = new Date(data.preferredDate).toLocaleDateString();
-    const timeSlots = {
-        '08:00': '8:00 AM', '08:30': '8:30 AM', '09:00': '9:00 AM', '09:30': '9:30 AM',
-        '10:00': '10:00 AM', '10:30': '10:30 AM', '11:00': '11:00 AM', '11:30': '11:30 AM',
-        '12:00': '12:00 PM', '12:30': '12:30 PM', '13:00': '1:00 PM', '13:30': '1:30 PM',
-        '14:00': '2:00 PM', '14:30': '2:30 PM', '15:00': '3:00 PM', '15:30': '3:30 PM',
-        '16:00': '4:00 PM', '16:30': '4:30 PM', '17:00': '5:00 PM', '17:30': '5:30 PM'
+    var serviceNames = {
+        general: 'General Consultation',
+        preventive: 'Preventive Care',
+        pediatric: 'Pediatric Care',
+        emergency: 'Emergency Care',
+        chronic: 'Chronic Disease Management',
+        laboratory: 'Laboratory Services',
+        followup: 'Follow-up Visit',
+        specialist: 'Specialist Consultation',
+        other: 'Other'
     };
-    const preferredTimeFormatted = timeSlots[data.preferredTime] || data.preferredTime;
-    
-    const doctorNames = {
-        'dr_otieno': 'Dr. Cavin Otieno',
-        'available': 'Any available doctor'
+    var doctorNames = {
+        dr_otieno: 'Dr. Cavin Otieno',
+        available: 'Any available doctor'
     };
-    const preferredDoctorName = doctorNames[data.preferredDoctor] || 'No preference';
-    
-    const serviceNames = {
-        'general': 'General Consultation',
-        'preventive': 'Preventive Care',
-        'pediatric': 'Pediatric Care',
-        'emergency': 'Emergency Care',
-        'chronic': 'Chronic Disease Management',
-        'laboratory': 'Laboratory Services',
-        'followup': 'Follow-up Visit',
-        'specialist': 'Specialist Consultation',
-        'other': 'Other'
-    };
-    const serviceName = serviceNames[data.serviceType] || data.serviceType;
-    
-    const message = `🏥 *New Appointment Request*
 
-*Patient Information:*
-👤 *Name:* ${data.firstName} ${data.lastName}
-📧 *Email:* ${data.email}
-📱 *Phone:* ${data.phone}
-🎂 *Date of Birth:* ${data.dateOfBirth || 'Not provided'}
+    function formatTime(value) {
+        if (!value) {
+            return 'Not specified';
+        }
+        var parts = value.split(':');
+        var hour = parseInt(parts[0], 10);
+        var suffix = hour >= 12 ? 'PM' : 'AM';
+        var display = hour % 12 === 0 ? 12 : hour % 12;
+        return display + ':' + parts[1] + ' ' + suffix;
+    }
 
-*Appointment Details:*
-📅 *Preferred Date:* ${preferredDate}
-🕐 *Preferred Time:* ${preferredTimeFormatted}
-🏥 *Service:* ${serviceName}
-👨‍⚕️ *Preferred Doctor:* ${preferredDoctorName}
-🚨 *Emergency:* ${isEmergency}
-📝 *First Time Visit:* ${isFirstTime}
+    whatsappButton.addEventListener('click', function () {
+        var data = Object.fromEntries(new FormData(form).entries());
+        var serviceName = serviceNames[data.serviceType] || data.serviceType || 'Not specified';
+        var doctorName = doctorNames[data.preferredDoctor] || 'No preference';
+        var message = '🏥 *New Appointment Request*\n\n'
+            + '*Patient Information:*\n'
+            + '👤 *Name:* ' + (data.firstName || '') + ' ' + (data.lastName || '') + '\n'
+            + '📧 *Email:* ' + (data.email || '') + '\n'
+            + '📱 *Phone:* ' + (data.phone || '') + '\n'
+            + '🎂 *Date of Birth:* ' + (data.dateOfBirth || 'Not provided') + '\n\n'
+            + '*Appointment Details:*\n'
+            + '📅 *Preferred Date:* ' + (data.preferredDate || 'Not specified') + '\n'
+            + '🕐 *Preferred Time:* ' + formatTime(data.preferredTime) + '\n'
+            + '🏥 *Service:* ' + serviceName + '\n'
+            + '👨‍⚕️ *Preferred Doctor:* ' + doctorName + '\n'
+            + '🚨 *Emergency:* ' + (data.isEmergency ? 'Yes' : 'No') + '\n'
+            + '📝 *First Time Visit:* ' + (data.firstTime ? 'Yes' : 'No') + '\n\n'
+            + '*Medical Information:*\n'
+            + '🔍 *Reason for Visit:* ' + (data.chiefComplaint || '') + '\n'
+            + '💊 *Current Medications:* ' + (data.currentMedications || 'None specified') + '\n'
+            + '⚠️ *Allergies:* ' + (data.allergies || 'None specified') + '\n'
+            + '🏥 *Insurance Provider:* ' + (data.insuranceProvider || 'Not provided') + '\n\n'
+            + 'Please confirm this appointment or suggest alternative dates and times. Thank you!';
 
-*Medical Information:*
-🔍 *Reason for Visit:*
-${data.chiefComplaint}
+        window.open('https://{{ whatsapp_link }}?text=' + encodeURIComponent(message), '_blank', 'noopener');
+    });
 
-💊 *Current Medications:*
-${data.currentMedications || 'None specified'}
+    var emergency = document.getElementById('isEmergency');
+    var preferredDate = document.getElementById('preferredDate');
+    if (emergency && preferredDate) {
+        emergency.addEventListener('change', function () {
+            if (this.checked && !preferredDate.value) {
+                preferredDate.value = new Date().toISOString().split('T')[0];
+            }
+        });
+    }
 
-⚠️ *Allergies:*
-${data.allergies || 'None specified'}
-
-🏥 *Insurance Provider:*
-${data.insuranceProvider || 'Not provided'}
-
-Please confirm this appointment or suggest alternative dates/times. Thank you!`;
-    
-    const encodedMessage = encodeURIComponent(message);
-    const whatsappURL = `https://{{ whatsapp_link }}?text=${encodedMessage}`;
-    
-    // Open WhatsApp
-    window.open(whatsappURL, '_blank');
-    
-    // Show success message
-    alert('Thank you for your appointment request! We will redirect you to WhatsApp to send your booking details directly. Our team will contact you to confirm your appointment.');
-    
-    // Reset form
-    this.reset();
-});
-
-// Auto-populate current date if emergency is checked
-document.getElementById('isEmergency').addEventListener('change', function() {
-    if (this.checked) {
-        document.getElementById('preferredDate').value = new Date().toISOString().split('T')[0];
+    var notice = document.getElementById('afterHoursNotice');
+    if (notice) {
+        var hour = new Date().getHours();
+        if (hour < 8 || hour > 17) {
+            notice.classList.remove('d-none');
+        }
     }
 });
-
-// Highlight emergency checkbox if current time is urgent (example: before 8 AM or after 5 PM)
-function checkUrgentTime() {
-    const now = new Date();
-    const currentHour = now.getHours();
-    if (currentHour < 8 || currentHour > 17) {
-        document.getElementById('isEmergency').checked = true;
-    }
-}
-
-// Check on page load
-checkUrgentTime();
 </script>
 {% endblock %}
 

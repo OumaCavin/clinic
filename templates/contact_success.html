@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Message Received - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="hero-section" style="padding: 80px 0 70px;">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto text-center">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-4"
+                     style="width: 96px; height: 96px; background: rgba(255,255,255,0.18); border: 2px solid var(--accent-color);">
+                    <i class="fas fa-paper-plane" style="font-size: 2.6rem; color: var(--accent-color);" aria-hidden="true"></i>
+                </div>
+                <h1 class="hero-title" style="font-size: 2.75rem;">Thank you, your message is with us</h1>
+                <p class="hero-subtitle">
+                    Your enquiry has been recorded in the clinic system. A member of the team will respond
+                    during clinic hours, usually the same working day.
+                </p>
+                <div class="d-flex flex-wrap justify-content-center gap-3 mt-4">
+                    <a href="{% url 'appointments' %}" class="btn-custom">
+                        <i class="fas fa-calendar-alt me-2" aria-hidden="true"></i>Book an appointment
+                    </a>
+                    <a href="{% url 'contact' %}" class="btn-outline-light-custom">
+                        <i class="fas fa-envelope me-2" aria-hidden="true"></i>Send another message
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="card-icon"><i class="fas fa-phone-volume" aria-hidden="true"></i></div>
+                        <h2 class="h5 fw-bold">Need a faster answer?</h2>
+                        <p class="mb-0">Call the clinic directly on
+                            <a href="tel:{{ contact_phone }}" class="fw-semibold">{{ contact_phone }}</a>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="card-icon"><i class="fab fa-whatsapp" aria-hidden="true"></i></div>
+                        <h2 class="h5 fw-bold">Chat on WhatsApp</h2>
+                        <p class="mb-0">Continue the conversation on
+                            <a href="https://{{ whatsapp_link }}" class="fw-semibold" target="_blank" rel="noopener">WhatsApp</a>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="card-icon"><i class="fas fa-heartbeat" aria-hidden="true"></i></div>
+                        <h2 class="h5 fw-bold">Emergency care</h2>
+                        <p class="mb-0">For urgent cases, call
+                            <a href="tel:{{ contact_phone }}" class="fw-semibold">{{ contact_phone }}</a> at any hour.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
