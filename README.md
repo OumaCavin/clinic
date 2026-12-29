@@ -508,10 +508,14 @@ as a fallback rather than the primary target.
 docker build -t cavin-otieno-clinic .
 docker run -p 8000:8000 \
   -e DJANGO_SECRET_KEY="a-long-random-value" \
-  -e DJANGO_ALLOWED_HOSTS="localhost" \
+  -e DJANGO_ALLOWED_HOSTS="your-domain.example" \
   -e DATABASE_URL="postgresql://user:password@host:5432/clinic" \
   cavin-otieno-clinic
 ```
+
+The image accepts any host by default so the container answers on whichever
+address it is reached on. Pin `DJANGO_ALLOWED_HOSTS` to the real domain when
+you deploy it.
 
 ### Object storage for uploads
 

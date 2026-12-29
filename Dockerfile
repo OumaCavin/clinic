@@ -4,6 +4,10 @@
 #   docker build -t cavin-otieno-clinic .
 # Run:
 #   docker run -p 8000:8000 -e DJANGO_SECRET_KEY=<key> cavin-otieno-clinic
+#
+# DJANGO_ALLOWED_HOSTS defaults to every host so the container answers on any
+# address it is reached on. Pin it to the real domain when you deploy:
+#   -e DJANGO_ALLOWED_HOSTS="clinic.example.com"
 
 FROM python:3.12-slim
 
@@ -13,7 +17,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     DJANGO_DEBUG=False \
     DJANGO_SECRET_KEY=build-time-placeholder-replaced-at-runtime \
-    DJANGO_ALLOWED_HOSTS=localhost
+    DJANGO_ALLOWED_HOSTS=*
 
 WORKDIR /app
 

@@ -182,6 +182,10 @@ scheme.
 serving the media directory. Check that `media/images` was deployed, or
 configure the bucket.
 
+**Every request returns 400.** The `Host` header is not in `ALLOWED_HOSTS`.
+Set `DJANGO_ALLOWED_HOSTS` to the domain the service is reached on. The
+container image accepts any host by default, so pin it when you deploy.
+
 **The health endpoint returns 503.** The database is unreachable. Check
 `DATABASE_URL` and that the database is attached to the service.
 

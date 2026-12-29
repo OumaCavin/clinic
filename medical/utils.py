@@ -3,8 +3,12 @@ Utility functions for the medical app.
 """
 
 import datetime
+import logging
+
 from django.core.mail import send_mail
 from django.conf import settings
+
+logger = logging.getLogger(__name__)
 
 
 def send_appointment_email(appointment, user_email):
@@ -59,13 +63,21 @@ Kind regards,
     if clinic_email and clinic_email not in recipients:
         recipients.append(clinic_email)
 
-    return send_mail(
+    sent = send_mail(
         subject,
         message,
         settings.DEFAULT_FROM_EMAIL,
         recipients,
         fail_silently=True,
     )
+    if not sent:
+        # A silent failure would mean the clinic never learns that the
+        # confirmation did not go out.
+        logger.warning(
+            "The appointment confirmation email could not be sent for request %s",
+            request.pk,
+        )
+    return sent
 
 
 def format_phone_number(phone):

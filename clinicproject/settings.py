@@ -250,10 +250,15 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # Email
 # --------------------------------------------------------------------------
 # The console backend writes messages to the application log, which keeps the
-# site working without SMTP credentials. Switch to "smtp" once a real mailbox
-# is configured.
+# site working without SMTP credentials. It is only used for a local run,
+# because the application log would otherwise hold the clinical details of
+# every request. In the cloud the SMTP backend is used, and a delivery
+# failure is logged instead of being written out.
 EMAIL_BACKEND = os.environ.get(
-    "EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend"
+    "EMAIL_BACKEND",
+    "django.core.mail.backends.console.EmailBackend"
+    if not IS_CLOUD
+    else "django.core.mail.backends.smtp.EmailBackend",
 )
 
 if EMAIL_BACKEND.endswith("SmtpEmailBackend"):
@@ -262,6 +267,9 @@ if EMAIL_BACKEND.endswith("SmtpEmailBackend"):
     EMAIL_USE_TLS = env_flag("EMAIL_USE_TLS", default=True)
     EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
     EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+    # A bounded timeout keeps a slow or unreachable mail server from holding
+    # up the booking request.
+    EMAIL_TIMEOUT = int(os.environ.get("EMAIL_TIMEOUT", "10"))
 
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "noreply@cavinotienoclinic.co.ke")
 
