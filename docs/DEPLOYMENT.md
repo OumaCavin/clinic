@@ -89,6 +89,7 @@ patch release the platform has already retired.
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | no | derived from the hosts | Origins allowed to POST |
 | `DATABASE_URL` | no | SQLite | PostgreSQL connection string |
 | `SECURE_SSL_REDIRECT` | no | `True` in the cloud | Redirect HTTP to HTTPS |
+| `DJANGO_SECURE_COOKIES` | no | follows `SECURE_SSL_REDIRECT` | Marks the session and CSRF cookies as HTTPS only |
 | `SECURE_HSTS_SECONDS` | no | one year in the cloud | Strict Transport Security |
 | `EMAIL_BACKEND` | no | `console` | `console` prints to the log, `smtp` sends mail |
 | `EMAIL_HOST` | with smtp | `smtp.gmail.com` | SMTP host |

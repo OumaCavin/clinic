@@ -295,10 +295,17 @@ SECURE_HSTS_SECONDS = int(os.environ.get("SECURE_HSTS_SECONDS", "0" if not IS_CL
 SECURE_HSTS_INCLUDE_SUBDOMAINS = IS_CLOUD
 SECURE_HSTS_PRELOAD = IS_CLOUD
 
-SESSION_COOKIE_SECURE = not DEBUG
+# The secure cookie flags follow the HTTPS setting rather than the debug flag.
+# When the site is served over HTTPS the cookies are secure only, which stops
+# them from travelling over an unencrypted connection. When HTTPS is off, for
+# example in a local run of the production configuration, the cookies stay
+# usable over plain HTTP. Set DJANGO_SECURE_COOKIES to override the decision.
+SECURE_COOKIES = env_flag("DJANGO_SECURE_COOKIES", default=SECURE_SSL_REDIRECT)
+
+SESSION_COOKIE_SECURE = SECURE_COOKIES
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
-CSRF_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = SECURE_COOKIES
 CSRF_COOKIE_SAMESITE = "Lax"
 
 CACHES = {
