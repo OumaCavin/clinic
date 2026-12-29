@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test and validate
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: clinic
+          POSTGRES_PASSWORD: clinic
+          POSTGRES_DB: clinic_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DJANGO_SECRET_KEY: ci-secret-key-for-the-test-runner-only-not-a-production-secret
+      DJANGO_DEBUG: "False"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+      DJANGO_CSRF_TRUSTED_ORIGINS: http://localhost:8000
+      SECURE_SSL_REDIRECT: "False"
+      SECURE_HSTS_SECONDS: "0"
+      DATABASE_URL: postgres://clinic:clinic@localhost:5432/clinic_test
+      DJANGO_LOG_LEVEL: WARNING
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install --no-cache-dir -r requirements.txt
+
+      - name: Django system check
+        run: python manage.py check
+
+      - name: Django deployment check
+        run: python manage.py check --deploy
+
+      - name: Apply migrations
+        run: python manage.py migrate --noinput
+
+      - name: Run the test suite
+        run: python manage.py test medical --noinput --verbosity 2
+
+      - name: Collect static files
+        run: python manage.py collectstatic --noinput
+
+      - name: Guard against committed secrets
+        run: |
+          set -euo pipefail
+          if git grep -nE '(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})' -- . ; then
+            echo "::error::A GitHub token was found in the repository. Remove it and rotate the token."
+            exit 1
+          fi
+          echo "No GitHub tokens found in the tracked files."
+
+      - name: Upload the test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: |
+            .build/
+          retention-days: 3
+          if-no-files-found: ignore
