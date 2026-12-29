@@ -17,7 +17,7 @@ dj-database-url>=2.1.0
 psycopg[binary]>=3.1.19
 
 # Object storage for uploaded documents and patient photos
-django-storages>=1.14.4
+django-storages>=1.14.6
 boto3>=1.34.0
 
 # Local MariaDB / XAMPP development driver. Install with
