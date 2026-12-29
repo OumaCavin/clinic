@@ -86,6 +86,40 @@ class SettingsTests(TestCase):
 
         self.assertIn("clinic.onrender.com", hosts)
 
+    def test_static_storage_falls_back_when_the_manifest_is_missing(self):
+        import pathlib
+        import tempfile
+        from unittest import mock
+
+        from clinicproject import settings as settings_module
+
+        with tempfile.TemporaryDirectory() as folder:
+            with mock.patch.object(
+                settings_module, "STATIC_ROOT", pathlib.Path(folder)
+            ):
+                backend = settings_module.static_storage_backend()
+
+        self.assertEqual(
+            backend, "whitenoise.storage.CompressedStaticFilesStorage"
+        )
+
+    def test_static_storage_uses_the_manifest_when_it_is_present(self):
+        import pathlib
+        import tempfile
+        from unittest import mock
+
+        from clinicproject import settings as settings_module
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = pathlib.Path(folder)
+            (root / "staticfiles.json").write_text("{}", encoding="utf-8")
+            with mock.patch.object(settings_module, "STATIC_ROOT", root):
+                backend = settings_module.static_storage_backend()
+
+        self.assertEqual(
+            backend, "whitenoise.storage.CompressedManifestStaticFilesStorage"
+        )
+
     def test_local_hosts_are_used_without_a_platform(self):
         from unittest import mock
 

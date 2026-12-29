@@ -23,6 +23,7 @@ EMAIL_HOST, EMAIL_PORT, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD, EMAIL_USE_TLS
 AWS_STORAGE_BUCKET_NAME      Enables S3 compatible media storage when set.
 """
 
+import logging
 import os
 import sys
 from pathlib import Path
@@ -210,18 +211,42 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
+def static_storage_backend():
+    """Choose the backend that serves the collected static files.
+
+    The manifest storage gives every file a hashed name, which lets the
+    browser cache it for a year. It needs the static files to have been
+    collected first, so when the manifest is missing the plain storage is
+    used instead. Without this the site would answer every request with an
+    error when the collectstatic step was skipped.
+    """
+    if (STATIC_ROOT / "staticfiles.json").exists():
+        return "whitenoise.storage.CompressedManifestStaticFilesStorage"
+
+    logging.getLogger(__name__).warning(
+        "No static files manifest at %s. Run collectstatic before serving the "
+        "site, otherwise the assets are served without hashed names.",
+        STATIC_ROOT,
+    )
+    return "whitenoise.storage.CompressedStaticFilesStorage"
+
+
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-    "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
-    },
+    "staticfiles": {"BACKEND": static_storage_backend()},
 }
 
-# The manifest storage needs a collected static directory, so it is only
-# enabled outside development and the test runner.
 if DEBUG or "test" in sys.argv:
+    # A development run and the test runner serve the files straight from
+    # the source directory, so nothing has to be collected first.
     STORAGES["staticfiles"]["BACKEND"] = (
         "django.contrib.staticfiles.storage.StaticFilesStorage"
+    )
+elif "collectstatic" in sys.argv:
+    # The collectstatic step is what creates the manifest in the first place,
+    # so it always uses the manifest storage even when none exists yet.
+    STORAGES["staticfiles"]["BACKEND"] = (
+        "whitenoise.storage.CompressedManifestStaticFilesStorage"
     )
 
 # Object storage for uploaded documents and patient photos. Railway and Render
