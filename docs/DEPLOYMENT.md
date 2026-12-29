@@ -13,6 +13,7 @@ one.
 | `Procfile` | Railway, Heroku style platforms | Declares the `web` process and the one off `release` migration step |
 | `build.sh` | Railway, Render build stage | Installs dependencies and collects static files |
 | `runtime.txt` | Railway, Render | Pins the Python version |
+| `.python-version` | Railway, Render | The same pin in the format both platforms read natively |
 | `railway.json` | Railway | Builder, start command, restart policy and health check path |
 | `render.yaml` | Render | Blueprint with the web service, the environment variables and PostgreSQL |
 | `Dockerfile` | Any container platform | Container image running gunicorn |
@@ -69,6 +70,14 @@ service starts at $7 per month with 512 MB of RAM and 0.5 of a CPU.
 4. Apply the blueprint. The build command installs dependencies, collects the
    static files and applies the migrations.
 5. Check `https://<your-service>.onrender.com/health/`.
+
+## Python version
+
+The project targets Python 3.12. The version is pinned in `runtime.txt`
+(`python-3.12`) and in `.python-version` (`3.12`), and `render.yaml` sets
+`PYTHON_VERSION` to the same minor release. A minor level pin keeps every
+platform on the latest security patched 3.12 release instead of failing on a
+patch release the platform has already retired.
 
 ## Environment variables
 
