@@ -1,0 +1,28 @@
+flowchart TD
+    Arrival["Patient finds the clinic online"] --> Entry{"How did they arrive?"}
+    Entry -->|"Search result"| Home["Home page"]
+    Entry -->|"Shared link"| Home
+    Entry -->|"Direct message"| Contact["Contact page"]
+    Entry -->|"Urgent need"| Emergency["Emergency concern"] --> Call["Call the clinic line"]
+
+    Home --> Services["Services page"]
+    Home --> About["About page"]
+    Home --> Booking["Appointments page"]
+    Services --> Choose["Pick a service"]
+    Choose --> Booking
+
+    Booking --> Form["Fill in the booking form"]
+    Form --> Valid{"Does the form validate?"}
+    Valid -->|"No"| Errors["Errors are shown next to the fields"]
+    Errors --> Form
+    Valid -->|"Yes"| Stored["The request is stored in PostgreSQL"]
+    Stored --> Confirm["Confirmation page with the next steps"]
+    Confirm --> Staff["Clinic staff review the request"]
+    Staff --> Scheduled["Appointment confirmed and scheduled"]
+
+    Contact --> MsgForm["Fill in the message form"]
+    MsgForm --> MsgValid{"Does the message validate?"}
+    MsgValid -->|"No"| MsgErrors["Errors are shown next to the fields"]
+    MsgErrors --> MsgForm
+    MsgValid -->|"Yes"| MsgStored["The message is stored"]
+    MsgStored --> Answered["Staff reply by phone, WhatsApp or email"]

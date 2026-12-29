@@ -1,0 +1,45 @@
+flowchart TB
+    Internet["Untrusted network"]
+
+    subgraph Edge["Edge layer"]
+        Tls["TLS 1.2 or newer<br/>certificate managed by the platform"]
+        Redirect["HTTPS redirect<br/>SECURE_SSL_REDIRECT"]
+        Hsts["Strict Transport Security<br/>one year include subdomains"]
+        Hosts["Host allow list<br/>ALLOWED_HOSTS"]
+    end
+
+    subgraph AppLayer["Application layer"]
+        Csrf["CSRF token on every form<br/>and on the cookie"]
+        SecureCookies["Secure and HttpOnly cookies<br/>SameSite Lax"]
+        Escape["Template auto escaping<br/>plus explicit form validation"]
+        Framework["Django security middleware<br/>content type sniffing, frame options"]
+    end
+
+    subgraph DataLayer["Data layer"]
+        Orm["Parameterised ORM queries<br/>no string built SQL"]
+        Constraints["Model constraints<br/>choices, lengths and null rules"]
+        Roles["Role based admin access<br/>staff only for clinical records"]
+    end
+
+    subgraph Operations["Operational safeguards"]
+        Secrets["Secrets from the environment<br/>never committed to the repository"]
+        Scan["CI secret scan<br/>fails the build on a leaked token"]
+        Audit["Audit trail<br/>request records and admin activity log"]
+        Backups["Managed PostgreSQL backups<br/>and point in time recovery"]
+    end
+
+    Internet --> Tls
+    Tls --> Redirect
+    Redirect --> Hsts
+    Hsts --> Hosts
+    Hosts --> Csrf
+    Csrf --> SecureCookies
+    SecureCookies --> Escape
+    Escape --> Framework
+    Framework --> Orm
+    Orm --> Constraints
+    Constraints --> Roles
+    Roles --> Secrets
+    Secrets --> Scan
+    Scan --> Audit
+    Audit --> Backups

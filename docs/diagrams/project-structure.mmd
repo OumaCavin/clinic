@@ -1,0 +1,51 @@
+flowchart TB
+    Root["clinic"]
+
+    Root --> Config["clinicproject"]
+    Root --> App["medical"]
+    Root --> Tpl["templates"]
+    Root --> Static["static"]
+    Root --> Media["media"]
+    Root --> Deploy["deployment files"]
+    Root --> Github[".github"]
+
+    Config --> Settings["settings.py"]
+    Config --> ConfigUrls["urls.py"]
+    Config --> ConfigWsgi["wsgi.py"]
+    Config --> ConfigAsgi["asgi.py"]
+    Config --> ConfigInit["__init__.py"]
+
+    App --> AppModels["models.py"]
+    App --> AppViews["views.py"]
+    App --> AppForms["forms.py"]
+    App --> AppServices["services.py"]
+    App --> AppAdmin["admin.py"]
+    App --> AppUrls["urls.py"]
+    App --> AppContext["context_processors.py"]
+    App --> AppSitemaps["sitemaps.py"]
+    App --> AppMigrations["migrations"]
+
+    Tpl --> TplBase["base.html"]
+    Tpl --> TplHome["home.html"]
+    Tpl --> TplAbout["about.html"]
+    Tpl --> TplServices["services.html"]
+    Tpl --> TplContact["contact.html"]
+    Tpl --> TplAppointments["appointments.html"]
+    Tpl --> TplSuccess["confirmation pages"]
+    Tpl --> TplErrors["404.html and 500.html"]
+
+    Static --> StaticCss["css/site.css"]
+    Static --> StaticJs["js/site.js"]
+    Static --> StaticIcon["favicon.svg"]
+
+    Media --> MediaImages["images"]
+
+    Deploy --> Procfile["Procfile"]
+    Deploy --> BuildSh["build.sh"]
+    Deploy --> Runtime["runtime.txt"]
+    Deploy --> RailwayJson["railway.json"]
+    Deploy --> RenderYaml["render.yaml"]
+    Deploy --> Dockerfile["Dockerfile"]
+
+    Github --> Ci["workflows/ci.yml"]
+    Github --> Cd["workflows/deploy.yml"]

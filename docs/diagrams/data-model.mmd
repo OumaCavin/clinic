@@ -1,0 +1,166 @@
+erDiagram
+    DEPARTMENT ||--o{ DOCTOR : employs
+    PATIENT ||--o{ APPOINTMENT : books
+    DOCTOR ||--o{ APPOINTMENT : attends
+    SERVICE ||--o{ APPOINTMENT : booked_as
+    PATIENT ||--o{ MEDICAL_RECORD : has
+    DOCTOR ||--o{ MEDICAL_RECORD : writes
+    APPOINTMENT ||--o{ MEDICAL_RECORD : documents
+    MEDICAL_RECORD ||--o{ PRESCRIPTION : results_in
+    PATIENT ||--o{ PRESCRIPTION : receives
+    DOCTOR ||--o{ PRESCRIPTION : issues
+    PATIENT ||--o{ TEST_RESULT : has
+    DOCTOR ||--o{ TEST_RESULT : orders
+    PATIENT ||--o{ APPOINTMENT_REQUEST : submits
+    APPOINTMENT_REQUEST o|--o| APPOINTMENT : becomes
+    APPOINTMENT_REQUEST o|--o| PATIENT : "confirmed as"
+
+    DEPARTMENT {
+        int id PK
+        string name UK
+        text description
+        string head_doctor
+        bool is_active
+        datetime created_at
+    }
+
+    DOCTOR {
+        int id PK
+        int department_id FK
+        string first_name
+        string last_name
+        string phone
+        string email
+        string license_number UK
+        string specialization
+        int experience_years
+        decimal consultation_fee
+        bool is_available
+        string available_days
+        time available_time_start
+        time available_time_end
+    }
+
+    SERVICE {
+        int id PK
+        string name
+        string category
+        text description
+        int duration_minutes
+        decimal price
+        bool is_available
+        bool requires_appointment
+    }
+
+    PATIENT {
+        int id PK
+        string first_name
+        string last_name
+        string phone
+        string email
+        date date_of_birth
+        string gender
+        string blood_type
+        text address
+        text medical_history
+        text allergies
+        text current_medications
+        string insurance_provider
+        string photo
+    }
+
+    APPOINTMENT_REQUEST {
+        int id PK
+        int patient_id FK
+        int appointment_id FK
+        string first_name
+        string last_name
+        string email
+        string phone
+        date date_of_birth
+        date preferred_date
+        time preferred_time
+        string service
+        string preferred_doctor
+        text reason_for_visit
+        text current_medications
+        text allergies
+        string insurance_provider
+        bool is_emergency
+        bool is_first_visit
+        string status
+        text notes
+        datetime created_at
+    }
+
+    APPOINTMENT {
+        int id PK
+        int patient_id FK
+        int doctor_id FK
+        int service_id FK
+        date appointment_date
+        time appointment_time
+        time end_time
+        string status
+        string priority
+        text reason_for_visit
+        text symptoms
+        datetime created_at
+    }
+
+    MEDICAL_RECORD {
+        int id PK
+        int patient_id FK
+        int doctor_id FK
+        int appointment_id FK
+        string record_type
+        text diagnosis
+        text symptoms
+        string severity
+        text prescription
+        text treatment_plan
+        date record_date
+        date follow_up_date
+        bool is_confidential
+    }
+
+    PRESCRIPTION {
+        int id PK
+        int patient_id FK
+        int doctor_id FK
+        int medical_record_id FK
+        string medication_name
+        string dosage
+        string frequency
+        string duration
+        text instructions
+        string status
+        int refills_remaining
+    }
+
+    TEST_RESULT {
+        int id PK
+        int patient_id FK
+        int doctor_id FK
+        string test_name
+        string test_type
+        string status
+        string result_status
+        date test_date
+        date result_date
+        json values
+        string normal_range
+        text interpretation
+    }
+
+    CONTACT_MESSAGE {
+        int id PK
+        string name
+        string email
+        string phone
+        string subject
+        text message
+        string status
+        bool is_important
+        datetime created_at
+    }

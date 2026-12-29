@@ -1,0 +1,36 @@
+flowchart TB
+    Browser["Patient browser<br/>Mobile or desktop"]
+
+    subgraph ThirdParty["Third party assets"]
+        Bootstrap["Bootstrap 5.3<br/>CSS and JavaScript"]
+        FontAwesome["Font Awesome 6.5<br/>Iconography"]
+        GoogleFonts["Google Fonts<br/>Inter typeface"]
+    end
+
+    subgraph Application["Application service on Railway or Render"]
+        Proxy["Edge proxy<br/>TLS termination, HTTPS redirect, HSTS"]
+        Gunicorn["Gunicorn WSGI server<br/>2 to 3 workers on $PORT"]
+        Middleware["Django middleware<br/>security, sessions, CSRF, messages"]
+        Views["Django views and forms<br/>page rendering and validation"]
+        Static["WhiteNoise<br/>hashed and compressed static files"]
+    end
+
+    subgraph Data["Data layer"]
+        Database[("PostgreSQL 16<br/>requests, appointments, messages, records")]
+        ObjectStore[("S3 compatible bucket<br/>patient photos and attachments")]
+    end
+
+    Staff["Clinic staff<br/>Django admin back office"]
+
+    Browser -->|"HTTPS request"| Proxy
+    Proxy --> Gunicorn
+    Gunicorn --> Middleware
+    Middleware --> Views
+    Views --> Static
+    Static -->|"CSS, JavaScript, favicon"| Browser
+    Browser --> Bootstrap
+    Browser --> FontAwesome
+    Browser --> GoogleFonts
+    Views -->|"ORM queries"| Database
+    Views -->|"file uploads"| ObjectStore
+    Staff -->|"HTTPS"| Proxy

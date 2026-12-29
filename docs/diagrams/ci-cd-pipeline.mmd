@@ -1,0 +1,31 @@
+flowchart LR
+    Developer["Developer<br/>git push to main"]
+    Repository["GitHub repository<br/>OumaCavin/clinic"]
+
+    subgraph Actions["GitHub Actions"]
+        Checks["Django check<br/>and check --deploy"]
+        Tests["Test suite<br/>against PostgreSQL"]
+        Static["Collect static files"]
+        Guard["Secret scan<br/>blocks committed tokens"]
+    end
+
+    subgraph Platform["Deployment platform"]
+        Railway["Railway service<br/>Nixpacks build"]
+        Render["Render service<br/>Blueprint build"]
+        Proc["Procfile<br/>gunicorn bound to $PORT"]
+        Release["Release phase<br/>python manage.py migrate"]
+        Health["Health endpoint<br/>/health/"]
+    end
+
+    Live["Live website"]
+
+    Developer -->|"git push"| Repository
+    Repository --> Actions
+    Actions -->|"every check passes"| Railway
+    Actions -->|"every check passes"| Render
+    Railway --> Proc
+    Render --> Proc
+    Proc --> Release
+    Release --> Health
+    Health -->|"200 with the database status"| Live
+    Actions -->|"a check fails"| Blocked["Deployment is blocked"]

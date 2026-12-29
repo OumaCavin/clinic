@@ -1,0 +1,47 @@
+flowchart TB
+    subgraph Project["clinicproject - project configuration"]
+        Settings["settings.py<br/>environment driven configuration"]
+        Urls["urls.py<br/>routing, sitemap, error handlers"]
+        Wsgi["wsgi.py<br/>WSGI entry point"]
+    end
+
+    subgraph App["medical - clinic application"]
+        Views["views.py<br/>page views and form handling"]
+        Forms["forms.py<br/>server side validation"]
+        Services["services.py<br/>persistence helpers"]
+        Models["models.py<br/>domain models"]
+        Admin["admin.py<br/>staff back office"]
+        Context["context_processors.py<br/>site wide template context"]
+        Sitemaps["sitemaps.py<br/>public page sitemap"]
+        Migrations["migrations<br/>schema changes and seed data"]
+    end
+
+    subgraph Templates["templates"]
+        Base["base.html<br/>layout, navigation, footer, flash messages"]
+        Pages["home, about, services<br/>contact, appointments"]
+        Success["appointment and contact<br/>confirmation pages"]
+        Errors["404.html and 500.html<br/>branded error pages"]
+    end
+
+    subgraph Assets["static and media"]
+        Css["static/css/site.css<br/>design system"]
+        Js["static/js/site.js<br/>progressive enhancement"]
+        Favicon["static/favicon.svg"]
+        Images["media/images<br/>clinic photography"]
+    end
+
+    Settings --> Views
+    Urls --> Views
+    Wsgi --> Urls
+    Views --> Forms
+    Views --> Services
+    Views --> Templates
+    Services --> Models
+    Models --> Admin
+    Models --> Migrations
+    Context --> Templates
+    Sitemaps --> Urls
+    Base --> Pages
+    Base --> Success
+    Base --> Errors
+    Base --> Assets

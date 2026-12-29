@@ -1,0 +1,38 @@
+flowchart TB
+    Source["GitHub main branch<br/>OumaCavin/clinic"]
+
+    subgraph Build["Build stage"]
+        Nx["Railway Nixpacks builder<br/>bash build.sh"]
+        Blueprint["Render blueprint builder<br/>render.yaml"]
+        Collect["collectstatic --noinput<br/>hashed and compressed assets"]
+        Migrate["python manage.py migrate<br/>applied once per deploy"]
+    end
+
+    subgraph Runtime["Runtime stage"]
+        Procfile["Procfile web process<br/>gunicorn clinicproject.wsgi"]
+        Workers["Gunicorn workers<br/>2 on the free tier"]
+        Port["Bound to $PORT<br/>provided by the platform"]
+        WhiteNoise["WhiteNoise middleware<br/>serves static without a CDN"]
+    end
+
+    subgraph Platform["Platform services"]
+        Domain["Managed domain<br/>up.railway.app or onrender.com"]
+        TlsProxy["Platform TLS proxy"]
+        Db[("PostgreSQL 16<br/>single node on the free tier")]
+        Bucket[("Object storage<br/>optional S3 compatible bucket")]
+        Logs["Platform log stream<br/>structured Django logging"]
+    end
+
+    Source --> Nx
+    Source --> Blueprint
+    Nx --> Collect
+    Blueprint --> Collect
+    Collect --> Procfile
+    Procfile --> Migrate
+    Migrate --> Workers
+    Workers --> Port
+    Port --> TlsProxy
+    TlsProxy --> Domain
+    TlsProxy --> Db
+    TlsProxy --> Bucket
+    TlsProxy --> Logs

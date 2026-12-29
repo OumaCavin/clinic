@@ -1,0 +1,44 @@
+sequenceDiagram
+    autonumber
+    actor Patient
+    participant Browser
+    participant Proxy as Platform proxy
+    participant Gunicorn
+    participant Django
+    participant Middleware as Security middleware
+    participant View as Django view
+    participant Form as Django form
+    participant ORM as Django ORM
+    participant DB as PostgreSQL
+
+    Patient->>Browser: Opens the appointments page
+    Browser->>Proxy: GET /appointments/
+    Proxy->>Gunicorn: Forward over the private network
+    Gunicorn->>Django: WSGI request
+    Django->>Middleware: Security, session, CSRF and auth checks
+    Middleware->>View: Resolve the appointments view
+    View->>Form: Build the unbound form
+    Form-->>Browser: Rendered HTML with a CSRF token
+    Browser-->>Patient: Booking form with client side validation
+
+    Patient->>Browser: Fills in the form and submits
+    Browser->>Proxy: POST /appointments/ with the CSRF token
+    Proxy->>Gunicorn: Forward the request
+    Gunicorn->>Django: WSGI request
+    Django->>Middleware: Verify the CSRF token
+    Middleware->>View: Dispatch to the view
+    View->>Form: Validate the submitted data
+
+    alt The form is valid
+        Form-->>View: Cleaned data
+        View->>ORM: Create the appointment request
+        ORM->>DB: INSERT INTO medical_appointmentrequest
+        DB-->>ORM: Stored row
+        ORM-->>View: Saved record
+        View-->>Browser: Redirect to the confirmation page
+        Browser-->>Patient: Confirmation with the next steps
+    else The form is invalid
+        Form-->>View: Field errors
+        View-->>Browser: Render the form with the error messages
+        Browser-->>Patient: Errors shown next to each field
+    end
